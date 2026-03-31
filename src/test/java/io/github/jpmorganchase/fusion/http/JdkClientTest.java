@@ -211,8 +211,13 @@ public class JdkClientTest {
 
         HttpResponse<String> response = httpClientWithProxy.get(API_URL, Collections.emptyMap());
 
-        wiremockProxy.verify(getRequestedFor(urlEqualTo(BASE_PATH)));
-        validateGetRequest(response);
+        // Verify request arrived at proxy with correct User-Agent
+        wiremockProxy.verify(
+                getRequestedFor(urlEqualTo(BASE_PATH)).withHeader("User-Agent", WireMock.equalTo(EXPECTED_USER_AGENT)));
+        // Verify request was forwarded to target
+        verify(getRequestedFor(urlEqualTo(BASE_PATH)));
+        assertThat(response.getStatusCode(), is(equalTo(HttpURLConnection.HTTP_OK)));
+        assertThat(response.getBody(), is(equalTo(SAMPLE_RESPONSE_BODY)));
         assertThat(response.isError(), is(false));
     }
 
